@@ -32,10 +32,6 @@ import { DiRedis } from "react-icons/di"
 export const PROFILE = {
   name: "Mohamed Haytam Soukrati",
   shortName: "M. Haytam Soukrati",
-  /** How the page names him: the work, not only the job title. */
-  title: "R&D Engineer",
-  discipline: "AI & Systems",
-  /** The current post, shown as the status line. */
   role: "Knowledge Graph Engineer",
   company: "SevenBlue",
   email: "mohamed.haytam.soukrati@gmail.com",

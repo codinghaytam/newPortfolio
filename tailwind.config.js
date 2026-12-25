@@ -68,14 +68,8 @@ module.exports = {
         sm: "0px",
       },
       fontFamily: {
-        sans: ["var(--font-display)", "ui-sans-serif", "system-ui", "sans-serif"],
-        display: ["var(--font-display)", "ui-sans-serif", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
-        pixel: ["var(--font-pixel)", "var(--font-mono)", "ui-monospace", "monospace"],
-      },
-      // 8px pixel grid
-      spacing: {
-        grid: "8px",
+        sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
+        pixel: ["var(--font-pixel)", "var(--font-sans)", "sans-serif"],
       },
       keyframes: {
         "accordion-down": {

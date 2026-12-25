@@ -35,19 +35,19 @@ export default function ContactForm() {
   return (
     <form className="grid gap-4" onSubmit={onSubmit}>
       <div className="grid gap-2">
-        <label htmlFor="name" className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+        <label htmlFor="name" className="text-sm font-medium">
           Name
         </label>
         <input
           id="name"
           name="name"
           required
-          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           placeholder="Your name"
         />
       </div>
       <div className="grid gap-2">
-        <label htmlFor="email" className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+        <label htmlFor="email" className="text-sm font-medium">
           Email
         </label>
         <input
@@ -55,12 +55,12 @@ export default function ContactForm() {
           name="email"
           type="email"
           required
-          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           placeholder="Your email"
         />
       </div>
       <div className="grid gap-2">
-        <label htmlFor="message" className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+        <label htmlFor="message" className="text-sm font-medium">
           Message
         </label>
         <textarea
@@ -71,8 +71,8 @@ export default function ContactForm() {
           placeholder="Your message"
         />
       </div>
-      <Button type="submit" disabled={pending} className="font-mono text-xs uppercase tracking-widest">
-        {pending ? "Sending..." : "Send Message"}
+      <Button type="submit" disabled={pending} className="border-primary">
+        {pending ? "Sending..." : "Send message"}
       </Button>
       {message && (
         <p className="text-sm text-muted-foreground" role="status">{message}</p>
