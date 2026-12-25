@@ -1,19 +1,12 @@
 import { cn } from "@/lib/utils"
 
 /**
- * Pixel-art design elements built from the portfolio's own palette
- * (the blue → purple → pink hero gradient).
+ * The page's pixel vocabulary: stripes, marks and numbered headings, all built
+ * from the 6-step signal ramp and aligned to the 8px grid.
  */
-const STRIPES = [
-  "bg-brand-1",
-  "bg-brand-2",
-  "bg-brand-3",
-  "bg-brand-4",
-  "bg-brand-5",
-  "bg-brand-6",
-]
+const STRIPES = ["bg-brand-1", "bg-brand-2", "bg-brand-3", "bg-brand-4", "bg-brand-5", "bg-brand-6"]
 
-/** Stacked horizontal colour bands with pixel-stepped left edges. */
+/** Stacked colour bands with pixel-stepped edges, used to close a band of the page. */
 export function PixelStripe({
   className,
   stepped = true,
@@ -21,7 +14,7 @@ export function PixelStripe({
 }: {
   className?: string
   stepped?: boolean
-  /** Step from the right, with the widest band on top (used as a "ground" line) */
+  /** Step from the right, widest band on top (used as a "ground" line) */
   reverse?: boolean
 }) {
   const colors = reverse ? [...STRIPES].reverse() : STRIPES
@@ -30,15 +23,21 @@ export function PixelStripe({
       {colors.map((color, i) => (
         <div
           key={color}
-          className={cn("h-2 md:h-3", color)}
-          style={stepped ? (reverse ? { marginRight: `${(colors.length - 1 - i) * 4}%` } : { marginLeft: `${i * 4}%` }) : undefined}
+          className={cn("h-1.5 md:h-2", color)}
+          style={
+            stepped
+              ? reverse
+                ? { marginRight: `${(colors.length - 1 - i) * 4}%` }
+                : { marginLeft: `${i * 4}%` }
+              : undefined
+          }
         />
       ))}
     </div>
   )
 }
 
-/** A staircase of square "pixels" fading through the palette. */
+/** A staircase of square cells stepping through the ramp. */
 export function PixelStairs({ className }: { className?: string }) {
   const rows = STRIPES.length
   const cols = 8
@@ -57,7 +56,7 @@ export function PixelStairs({ className }: { className?: string }) {
               key={`${r}-${c}`}
               className={cn(
                 "aspect-square transition-opacity duration-500",
-                filled ? STRIPES[r] : ghost ? "border border-white/10" : "",
+                filled ? STRIPES[r] : ghost ? "border border-border" : "",
               )}
               style={filled ? { opacity: 0.55 + (c / cols) * 0.45 } : undefined}
             />
@@ -68,19 +67,38 @@ export function PixelStairs({ className }: { className?: string }) {
   )
 }
 
-/** Small square block used as a bullet / logo mark. */
+/** Four-cell logo mark. */
 export function PixelMark({ className }: { className?: string }) {
   return (
     <span aria-hidden className={cn("inline-grid grid-cols-2 gap-0.5", className)}>
-      <span className="h-2 w-2 bg-brand-1" />
-      <span className="h-2 w-2 bg-brand-3" />
-      <span className="h-2 w-2" />
+      <span className="h-2 w-2 bg-primary" />
+      <span className="h-2 w-2 bg-brand-4" />
+      <span className="h-2 w-2 bg-border" />
       <span className="h-2 w-2 bg-brand-6" />
     </span>
   )
 }
 
-/** Numbered section header: mono eyebrow + big title + optional intro. */
+/** Square bullet, one grid cell. */
+export function PixelBullet({ className }: { className?: string }) {
+  return <span aria-hidden className={cn("mt-2 h-1.5 w-1.5 shrink-0 bg-primary", className)} />
+}
+
+/** Live indicator: a cell that blinks like a status LED. */
+export function PixelPulse({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("h-1.5 w-1.5 shrink-0 bg-primary", className)}
+      style={{ animation: "blink-cell 1.6s steps(2, end) infinite" }}
+    />
+  )
+}
+
+/**
+ * Section header: bitmap index, label and title on the left, the section's
+ * one-line brief on the right, over a ruled top edge.
+ */
 export function SectionHeading({
   index,
   label,
@@ -93,16 +111,17 @@ export function SectionHeading({
   intro?: string
 }) {
   return (
-    <div className="grid gap-6 border-t border-border pt-8 md:grid-cols-[1fr_1fr] md:gap-12">
+    <div className="grid gap-6 border-t-2 border-foreground/20 pt-8 md:grid-cols-[1fr_1fr] md:gap-12">
       <div className="space-y-4">
-        <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          <span className="text-brand-soft">{index}</span> / {label}
+        <p className="flex items-center gap-3">
+          <span className="bg-primary px-2 py-1 font-pixel text-xs text-primary-foreground">{index}</span>
+          <span className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">{label}</span>
         </p>
-        <h2 className="text-4xl font-semibold tracking-tight md:text-6xl">{title}</h2>
+        <h2 className="text-balance text-4xl font-extrabold uppercase leading-[0.92] tracking-tight md:text-6xl">
+          {title}
+        </h2>
       </div>
-      {intro && (
-        <p className="self-end text-lg text-muted-foreground md:text-xl/relaxed">{intro}</p>
-      )}
+      {intro && <p className="self-end text-lg text-muted-foreground md:text-xl/relaxed">{intro}</p>}
     </div>
   )
 }

@@ -4,55 +4,117 @@
 
 @layer base {
   /*
-   * Colour system
-   * - Analogous palette: blue → violet → pink (hues ~260°–355°), anchored on the
-   *   original violet primary (#6d28d9).
-   * - Neutrals are tinted toward the primary hue so every grey shares its temperature.
-   * - 60 / 30 / 10: dark neutrals dominate, surfaces support, violet is the single accent.
-   * - The gradient ramp is defined in OKLCH with equal lightness and evenly spaced hues,
-   *   so each band reads as an equal step.
+   * Colour system — "cold board, warm signal"
+   * - One dark neutral family, hue 192, so every grey reads as the same cooled metal.
+   * - A single warm accent (amber, hue 36) carries every interactive and live element.
+   *   Warm on cold is the whole contrast idea; nothing else is allowed to shout.
+   * - The 6-step ramp runs amber -> green -> cyan in OKLCH at fixed lightness and
+   *   chroma, so each band of a pixel stripe reads as one equal step of the same scale.
+   * - Layout grid: 8px. Every radius is 0.
    */
   :root {
-      --background: 258 30% 4%;
-      --foreground: 250 20% 97%;
-      --card: 258 24% 6%;
-      --card-foreground: 250 20% 97%;
-      --popover: 258 24% 6%;
-      --popover-foreground: 250 20% 97%;
-      --primary: 263.4 70% 50.4%;
-      --primary-foreground: 0 0% 100%;
-      --secondary: 258 14% 13%;
-      --secondary-foreground: 250 20% 97%;
-      --muted: 258 14% 13%;
-      --muted-foreground: 255 10% 68%;
-      --accent: 258 14% 13%;
-      --accent-foreground: 250 20% 97%;
-      --destructive: 0 62.8% 30.6%;
-      --destructive-foreground: 0 0% 98%;
-      --border: 258 14% 16%;
-      --input: 258 14% 16%;
-      --ring: 263 85% 66%;
+    --background: 192 32% 5%;
+    --foreground: 180 14% 95%;
+    --card: 192 28% 7%;
+    --card-foreground: 180 14% 95%;
+    --popover: 192 28% 7%;
+    --popover-foreground: 180 14% 95%;
+    --primary: 36 94% 56%;
+    --primary-foreground: 192 40% 6%;
+    --secondary: 192 20% 12%;
+    --secondary-foreground: 180 14% 95%;
+    --muted: 192 20% 12%;
+    --muted-foreground: 188 10% 66%;
+    --accent: 192 20% 12%;
+    --accent-foreground: 180 14% 95%;
+    --destructive: 2 68% 42%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 192 18% 17%;
+    --input: 192 18% 17%;
+    --ring: 36 94% 60%;
 
-      /* Brand ramp: L 0.64, C 0.21, hue 260° → 354° in ~19° steps */
-      --brand-1: oklch(0.64 0.21 260);
-      --brand-2: oklch(0.64 0.21 279);
-      --brand-3: oklch(0.64 0.21 298);
-      --brand-4: oklch(0.64 0.21 317);
-      --brand-5: oklch(0.64 0.21 336);
-      --brand-6: oklch(0.64 0.21 354);
-      /* Light tint of the primary hue for small accent text (AA on the background) */
-      --brand-soft: oklch(0.8 0.12 298);
+    /* Signal ramp: L 0.76, C 0.145, hue 72° -> 207° in 27° steps */
+    --brand-1: oklch(0.76 0.145 72);
+    --brand-2: oklch(0.76 0.145 99);
+    --brand-3: oklch(0.76 0.145 126);
+    --brand-4: oklch(0.76 0.145 153);
+    --brand-5: oklch(0.76 0.145 180);
+    --brand-6: oklch(0.76 0.145 207);
+    /* Small accent text: amber held light enough to pass AA on the background */
+    --brand-soft: oklch(0.85 0.12 78);
   }
-
 
   html {
     scroll-behavior: smooth;
+    /* Sticky header height + one grid step */
+    scroll-padding-top: 5rem;
+    color-scheme: dark;
   }
+
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  ::selection {
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Hairline pixel grid, used behind full-width bands */
+  .pixel-grid {
+    background-image: linear-gradient(hsl(var(--border) / 0.55) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--border) / 0.55) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  /* Reveal used once per element as it enters; starts visible, so the first frame is complete */
+  .boot-in {
+    animation: boot-in 520ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  }
+}
+
+@keyframes boot-in {
+  from {
+    opacity: 0.35;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes blink-cell {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
   }
 }

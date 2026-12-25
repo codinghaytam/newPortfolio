@@ -1,15 +1,16 @@
 "use client"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ArrowRight, ArrowUpRight, BrainCircuit, Code, Github, Linkedin, Mail } from "lucide-react"
+import { ArrowRight, ArrowUpRight, BrainCircuit, Code, Github, Linkedin, Mail, Menu, X } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 import React from "react"
 import SkillGroups from "./components/skill-groups"
 import ContactForm from "./components/contact-form"
 import Squares from "./components/Squares"
+import PixelPortrait from "./components/pixel-portrait"
 import { TechTag } from "./components/tech-tag"
-import { PixelMark, PixelStairs, PixelStripe, SectionHeading } from "./components/pixel"
+import { PixelBullet, PixelMark, PixelPulse, PixelStairs, PixelStripe, SectionHeading } from "./components/pixel"
 import {
   ACTIVITIES,
   AI_PROJECTS,
@@ -33,11 +34,30 @@ const NAV = [
   { href: "#contact", label: "Contact" },
 ]
 
-const MONO_LABEL = "font-mono text-xs uppercase tracking-widest text-muted-foreground"
+const MONO_LABEL = "font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground"
+
+/** The three strands of the work, stated once under the hero. */
+const STRANDS = [
+  {
+    index: "01",
+    title: "Research",
+    body: "Reinforcement learning for clinical decision support, built on real patient signals from VitalDB.",
+  },
+  {
+    index: "02",
+    title: "Knowledge",
+    body: "Knowledge graphs and Semantic Web: RDF, SPARQL and ontologies that give heterogeneous data a shape.",
+  },
+  {
+    index: "03",
+    title: "Systems",
+    body: "The software around the models: pipelines, APIs, desktop apps and the deployment that carries them.",
+  },
+]
 
 function ProjectCard({ project, index }: { project: Project; index: number }) {
   return (
-    <article className="group grid grid-cols-1 border border-border bg-card md:grid-cols-2">
+    <article className="group grid grid-cols-1 border border-border bg-card transition-colors hover:border-primary/60 md:grid-cols-2">
       <div
         className={`relative aspect-[16/10] overflow-hidden border-b border-border md:aspect-auto md:min-h-[320px] md:border-b-0 md:border-r ${project.contain ? "bg-white" : ""}`}
       >
@@ -50,26 +70,26 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
             className={`transition-transform duration-500 group-hover:scale-[1.03] ${project.contain ? "object-contain p-10" : "object-cover object-top"}`}
           />
         ) : (
-          // No screenshot yet: a pixel composition in the brand palette
-          <div className="absolute inset-0 flex items-center justify-center bg-secondary/40 p-10">
+          // No screenshot: a pixel composition in the signal ramp
+          <div className="pixel-grid absolute inset-0 flex items-center justify-center bg-secondary/30 p-10">
             <PixelStairs className="w-full max-w-[280px]" />
           </div>
         )}
       </div>
       <div className="flex flex-col gap-6 p-6 md:p-8">
-        <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          <span>
-            <span className="text-brand-soft">{String(index + 1).padStart(2, "0")}</span> / Project
-          </span>
+        <div className="flex items-center justify-between">
+          <span className="font-pixel text-[11px] text-primary">{String(index + 1).padStart(2, "0")}</span>
           <PixelMark />
         </div>
-        <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">{project.title}</h3>
+        <h3 className="text-balance text-2xl font-bold uppercase leading-tight tracking-tight md:text-3xl">
+          {project.title}
+        </h3>
         <p className="text-muted-foreground">{project.description}</p>
         {project.points && (
-          <ul className="space-y-2 text-sm text-muted-foreground">
+          <ul className="space-y-2 font-mono text-sm text-muted-foreground">
             {project.points.map((p) => (
               <li key={p} className="flex gap-3">
-                <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 bg-brand-3" />
+                <PixelBullet />
                 {p}
               </li>
             ))}
@@ -101,30 +121,28 @@ function ProjectCard({ project, index }: { project: Project; index: number }) {
 
 function JobRow({ job }: { job: Job }) {
   return (
-    <li className="group relative grid gap-4 border-t border-border py-8 md:grid-cols-[260px_1fr] md:gap-10">
+    <li className="group relative grid gap-4 border-t border-border py-8 transition-colors hover:bg-card/60 md:grid-cols-[260px_1fr] md:gap-10">
       <div className="space-y-2">
-        <p className={MONO_LABEL}>{job.period}</p>
-        {job.place && <p className="text-sm text-muted-foreground">{job.place}</p>}
+        <p className={`font-pixel text-[11px] tracking-normal text-foreground`}>{job.period}</p>
+        {job.place && <p className="font-mono text-sm text-muted-foreground">{job.place}</p>}
         {job.current && (
-          <span className="inline-flex items-center gap-2 border border-brand-3 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-brand-soft">
-            <span aria-hidden className="h-1.5 w-1.5 animate-pulse bg-brand-soft" />
+          <span className="inline-flex items-center gap-2 border border-primary px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-primary">
+            <PixelPulse />
             Current role
           </span>
         )}
       </div>
       <div className="space-y-4">
-        <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">
+        <h3 className="text-balance text-2xl font-bold uppercase leading-tight tracking-tight md:text-3xl">
           {job.role}
           <span className="text-muted-foreground"> · </span>
-          <span className={job.current ? "bg-gradient-to-r from-brand-1 via-brand-3 to-brand-6 bg-clip-text text-transparent" : ""}>
-            {job.org}
-          </span>
+          <span className={job.current ? "text-primary" : ""}>{job.org}</span>
         </h3>
         {job.points.length > 0 && (
           <ul className="space-y-2 text-muted-foreground">
             {job.points.map((p) => (
               <li key={p} className="flex gap-3">
-                <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 bg-brand-3" />
+                <PixelBullet className="mt-2.5" />
                 {p}
               </li>
             ))}
@@ -143,67 +161,114 @@ function JobRow({ job }: { job: Job }) {
 }
 
 export default function Home() {
+  const [menuOpen, setMenuOpen] = React.useState(false)
+
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-50 w-full border-b border-border bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+      <header className="sticky top-0 z-50 w-full border-b border-border bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/70">
         <div className="container flex h-16 items-center justify-between">
           <Link href="#" className="flex items-center gap-3">
             <PixelMark className="scale-125" />
-            <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em]">{PROFILE.shortName}</span>
+            <span className="font-pixel text-[11px] uppercase">{PROFILE.shortName}</span>
           </Link>
           <nav className="hidden gap-7 lg:flex">
             {NAV.map(({ href, label }) => (
               <Link
                 key={href}
                 href={href}
-                className="font-mono text-xs uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+                className="border-b-2 border-transparent pb-1 font-mono text-xs uppercase tracking-widest text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
               >
                 {label}
               </Link>
             ))}
           </nav>
           <div className="flex items-center gap-4">
-            <Link href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground">
+            <Link
+              href={PROFILE.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-muted-foreground transition-colors hover:text-primary"
+            >
               <Github className="h-5 w-5" />
               <span className="sr-only">GitHub</span>
             </Link>
-            <Link href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground">
+            <Link
+              href={PROFILE.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-muted-foreground transition-colors hover:text-primary"
+            >
               <Linkedin className="h-5 w-5" />
               <span className="sr-only">LinkedIn</span>
             </Link>
-            <Button asChild size="sm" className="font-mono text-xs uppercase tracking-widest">
+            <Button asChild size="sm" className="hidden font-mono text-xs uppercase tracking-widest sm:inline-flex">
               <Link href="#contact">Contact</Link>
             </Button>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((open) => !open)}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-nav"
+              className="text-muted-foreground transition-colors hover:text-foreground lg:hidden"
+            >
+              {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              <span className="sr-only">{menuOpen ? "Close menu" : "Open menu"}</span>
+            </button>
           </div>
         </div>
+        {menuOpen && (
+          <nav id="mobile-nav" className="border-t border-border bg-background lg:hidden">
+            <ul className="container grid py-2">
+              {NAV.map(({ href, label }) => (
+                <li key={href}>
+                  <Link
+                    href={href}
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-3 border-b border-border py-3 font-mono text-xs uppercase tracking-widest text-muted-foreground last:border-b-0 hover:text-foreground"
+                  >
+                    <span aria-hidden className="h-1.5 w-1.5 bg-primary" />
+                    {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
       </header>
 
       <main className="flex-1">
         {/* Hero */}
-        <section className="relative overflow-hidden">
+        <section className="relative overflow-hidden border-b border-border">
           <div className="absolute inset-0 -z-10">
             <Squares
-              speed={0.5}
-              squareSize={40}
+              speed={0.4}
+              squareSize={32}
               direction="diagonal"
-              borderColor="hsl(258 20% 60% / 0.14)"
-              hoverFillColor="hsl(263 70% 50% / 0.18)"
+              borderColor="hsl(188 25% 55% / 0.12)"
+              hoverFillColor="hsl(36 94% 56% / 0.16)"
             />
           </div>
-          <div className="container grid items-end gap-12 py-20 md:py-28 lg:grid-cols-[1.4fr_1fr] lg:py-36">
-            <div className="space-y-8">
-              <p className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-                <span className="text-brand-soft">●</span> {PROFILE.role} @ {PROFILE.company}
+          <div className="container grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1.35fr_1fr] lg:py-28">
+            <div className="boot-in space-y-8">
+              <p className="flex flex-wrap items-center gap-3 font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
+                <PixelPulse />
+                <span className="text-foreground">{PROFILE.role}</span>
+                <span aria-hidden>/</span>
+                <span>{PROFILE.company}</span>
               </p>
-              <h1 className="text-5xl font-semibold leading-[0.95] tracking-tighter sm:text-6xl xl:text-8xl">
-                Turning complex data into{" "}
-                <span className="bg-gradient-to-r from-brand-1 via-brand-3 to-brand-6 bg-clip-text text-transparent">
-                  intelligent systems.
-                </span>
-              </h1>
+              <div className="space-y-4">
+                <h1 className="text-balance text-[2.25rem] font-extrabold uppercase leading-[0.88] tracking-tighter min-[420px]:text-5xl sm:text-6xl xl:text-7xl">
+                  Research and
+                  <br />
+                  development
+                  <br />
+                  <span className="text-primary">engineer.</span>
+                </h1>
+                <p className="font-mono text-sm uppercase tracking-[0.35em] text-brand-soft">{PROFILE.discipline}</p>
+              </div>
               <p className="max-w-xl text-lg text-muted-foreground md:text-xl">
-                {PROFILE.role} at <span className="text-foreground">{PROFILE.company}</span>. Computer engineer working on
-                knowledge graphs, data pipelines, machine learning and health-data interoperability.
+                I work on the research and the system that carries it: machine learning and knowledge graphs on one
+                side, the pipelines, APIs and applications that put them in front of people on the other.
               </p>
               <div className="flex flex-col gap-3 min-[400px]:flex-row">
                 <Button asChild size="lg" className="group font-mono text-xs uppercase tracking-widest">
@@ -217,22 +282,45 @@ export default function Home() {
                 </Button>
               </div>
             </div>
-            <PixelStairs className="hidden w-full max-w-md justify-self-end lg:grid" />
+            <div className="relative mx-auto w-full max-w-[300px] lg:max-w-[380px] lg:justify-self-end">
+              <div className="border border-border bg-background/60 p-3">
+                <PixelPortrait src={PROFILE.photo} alt={`Pixel portrait of ${PROFILE.name}`} />
+                <p className="mt-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+                  <span>{PROFILE.name}</span>
+                  <span className="text-primary">46 px</span>
+                </p>
+              </div>
+            </div>
           </div>
           <PixelStripe />
         </section>
 
+        {/* The three strands */}
+        <section className="border-b border-border bg-card/40">
+          <div className="container grid gap-px py-0 md:grid-cols-3">
+            {STRANDS.map(({ index, title, body }) => (
+              <div key={title} className="space-y-3 border-border py-8 md:border-r md:px-8 md:last:border-r-0">
+                <p className="flex items-center gap-3">
+                  <span className="font-pixel text-[11px] text-primary">{index}</span>
+                  <span className={MONO_LABEL}>{title}</span>
+                </p>
+                <p className="text-muted-foreground">{body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* About */}
-        <section id="about" className="container py-20 md:py-32">
+        <section id="about" className="container py-20 md:py-28">
           <SectionHeading index="01" label="About" title="Who I am" />
-          <div className="mt-12 grid items-start gap-10 md:grid-cols-[minmax(0,340px)_1fr] md:gap-16">
-            <div className="relative mr-3 mb-3">
-              <div aria-hidden className="absolute -bottom-3 -right-3 h-full w-full bg-gradient-to-br from-brand-1 via-brand-3 to-brand-6" />
+          <div className="mt-12 grid items-start gap-10 md:grid-cols-[minmax(0,320px)_1fr] md:gap-16">
+            <div className="relative mr-2 mb-2">
+              <div aria-hidden className="absolute -bottom-2 -right-2 h-full w-full border border-primary" />
               <Image
                 src={PROFILE.photo}
                 width={900}
                 height={1200}
-                sizes="(min-width: 768px) 340px, 100vw"
+                sizes="(min-width: 768px) 320px, 100vw"
                 priority
                 alt={`Portrait of ${PROFILE.name}`}
                 className="relative w-full border border-border object-cover"
@@ -241,13 +329,16 @@ export default function Home() {
             <div className="space-y-10">
               <div className="space-y-6 text-lg text-muted-foreground md:text-xl/relaxed">
                 <p>
-                  I’m <span className="text-foreground">{PROFILE.name}</span>, a Knowledge Graph Engineer in R&amp;D at{" "}
-                  <span className="text-foreground">{PROFILE.company}</span>, where I work on knowledge graphs and Semantic
-                  Web technologies. I hold a State Engineering Degree in Computer Engineering from ENSA Marrakech (2026).
+                  I’m <span className="text-foreground">{PROFILE.name}</span>, an R&amp;D engineer. Today that means{" "}
+                  <span className="text-foreground">{PROFILE.role}</span> at{" "}
+                  <span className="text-foreground">{PROFILE.company}</span>, working on knowledge graphs and Semantic
+                  Web technologies. I hold a State Engineering Degree in Computer Engineering from ENSA Marrakech
+                  (2026).
                 </p>
                 <p>
-                  My background spans data pipelines, machine learning and health-data interoperability (HL7/FHIR).
-                  What ties it together is giving structure and meaning to complex, heterogeneous data.
+                  Before that I spent six months in a research lab building a reinforcement learning model for
+                  anesthesia decision support, and a summer on fraud-detection pipelines. The thread through all of it
+                  is the same: take data nobody has structured yet, give it meaning, and build the system that uses it.
                 </p>
               </div>
               <dl className="grid grid-cols-1 border-l border-t border-border sm:grid-cols-3">
@@ -267,13 +358,13 @@ export default function Home() {
         </section>
 
         {/* Experience */}
-        <section id="experience" className="bg-muted/40">
-          <div className="container py-20 md:py-32">
+        <section id="experience" className="border-y border-border bg-card/40">
+          <div className="container py-20 md:py-28">
             <SectionHeading
               index="02"
               label="Experience"
               title="Where I’ve worked"
-              intro="From research labs to industry: knowledge graphs, machine learning, data pipelines and software for healthcare, finance and aviation."
+              intro="Research labs and industry: knowledge graphs, machine learning, data pipelines and software for healthcare, finance and aviation."
             />
             <ol className="mt-12 border-b border-border">
               {EXPERIENCE.map((job) => (
@@ -284,7 +375,7 @@ export default function Home() {
         </section>
 
         {/* Skills */}
-        <section id="skills" className="container py-20 md:py-32">
+        <section id="skills" className="container py-20 md:py-28">
           <SectionHeading
             index="03"
             label="Skills"
@@ -297,8 +388,8 @@ export default function Home() {
         </section>
 
         {/* Projects */}
-        <section id="projects" className="bg-muted/40">
-          <div className="container py-20 md:py-32">
+        <section id="projects" className="border-y border-border bg-card/40">
+          <div className="container py-20 md:py-28">
             <SectionHeading
               index="04"
               label="Projects"
@@ -337,7 +428,7 @@ export default function Home() {
         </section>
 
         {/* Education */}
-        <section id="education" className="container py-20 md:py-32">
+        <section id="education" className="container py-20 md:py-28">
           <SectionHeading index="05" label="Education" title="Academic background" />
           <div className="mt-12 grid grid-cols-1 border border-border bg-card md:grid-cols-[auto_1fr]">
             <div className="hidden w-3 md:block">
@@ -345,8 +436,10 @@ export default function Home() {
             </div>
             <div className="space-y-6 p-6 md:p-10">
               <div className="flex flex-col justify-between gap-2 md:flex-row md:items-baseline">
-                <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">{EDUCATION.degree}</h3>
-                <p className={MONO_LABEL}>{EDUCATION.period}</p>
+                <h3 className="text-balance text-2xl font-bold uppercase tracking-tight md:text-3xl">
+                  {EDUCATION.degree}
+                </h3>
+                <p className="font-pixel text-[11px] text-foreground">{EDUCATION.period}</p>
               </div>
               <p className="text-muted-foreground">
                 {EDUCATION.school} · <span className="text-foreground">{EDUCATION.note}</span>
@@ -360,7 +453,7 @@ export default function Home() {
                 {CERTIFICATIONS.map((c) => (
                   <li key={c.name}>
                     <p>{c.name}</p>
-                    <p className="text-sm text-muted-foreground">{c.issuer}</p>
+                    <p className="font-mono text-sm text-muted-foreground">{c.issuer}</p>
                   </li>
                 ))}
               </ul>
@@ -370,7 +463,7 @@ export default function Home() {
               <ul className="space-y-3">
                 {ACTIVITIES.map((a) => (
                   <li key={a} className="flex gap-3">
-                    <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 bg-brand-3" />
+                    <PixelBullet className="mt-2.5" />
                     {a}
                   </li>
                 ))}
@@ -380,7 +473,10 @@ export default function Home() {
               <h4 className={MONO_LABEL}>Languages</h4>
               <ul className="space-y-3">
                 {LANGUAGES.map((l) => (
-                  <li key={l.name} className="flex items-baseline justify-between gap-4 border-b border-border pb-3 last:border-b-0">
+                  <li
+                    key={l.name}
+                    className="flex items-baseline justify-between gap-4 border-b border-border pb-3 last:border-b-0"
+                  >
                     <span>{l.name}</span>
                     <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{l.level}</span>
                   </li>
@@ -391,13 +487,13 @@ export default function Home() {
         </section>
 
         {/* Contact */}
-        <section id="contact" className="bg-muted/40">
-          <div className="container py-20 md:py-32">
+        <section id="contact" className="border-t border-border bg-card/40">
+          <div className="container py-20 md:py-28">
             <SectionHeading
               index="06"
               label="Contact"
               title="Get in touch"
-              intro="I'm always open to new opportunities and collaborations. Feel free to reach out!"
+              intro="Open to research and engineering work. Write to me here, or on any of the channels on the left."
             />
             <div className="mt-12 grid grid-cols-1 border border-border bg-background md:grid-cols-2">
               <div className="flex flex-col justify-between gap-10 border-b border-border p-6 md:border-b-0 md:border-r md:p-10">
@@ -414,9 +510,9 @@ export default function Home() {
                         rel="noopener noreferrer"
                         className="group flex items-center gap-4 py-4"
                       >
-                        <Icon className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-brand-soft" />
+                        <Icon className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-primary" />
                         <span className={`w-20 ${MONO_LABEL}`}>{label}</span>
-                        <span className="min-w-0 flex-1 truncate">{value}</span>
+                        <span className="min-w-0 flex-1 truncate font-mono text-sm">{value}</span>
                         <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                       </Link>
                     </li>
@@ -436,19 +532,32 @@ export default function Home() {
       <footer className="w-full">
         <PixelStripe reverse />
         <div className="container flex flex-col items-center justify-between gap-4 py-8 md:flex-row">
-          <p className={MONO_LABEL}>
+          <p className="font-pixel text-[10px] text-muted-foreground">
             &copy; {new Date().getFullYear()} {PROFILE.name}
           </p>
           <div className="flex items-center gap-5">
-            <Link href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground">
+            <Link
+              href={PROFILE.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-muted-foreground transition-colors hover:text-primary"
+            >
               <Github className="h-5 w-5" />
               <span className="sr-only">GitHub</span>
             </Link>
-            <Link href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground">
+            <Link
+              href={PROFILE.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-muted-foreground transition-colors hover:text-primary"
+            >
               <Linkedin className="h-5 w-5" />
               <span className="sr-only">LinkedIn</span>
             </Link>
-            <Link href={`mailto:${PROFILE.email}`} className="text-muted-foreground hover:text-foreground">
+            <Link
+              href={`mailto:${PROFILE.email}`}
+              className="text-muted-foreground transition-colors hover:text-primary"
+            >
               <Mail className="h-5 w-5" />
               <span className="sr-only">Email</span>
             </Link>

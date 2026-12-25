@@ -8,7 +8,7 @@ export function TechTag({ tech, size = "sm" }: { tech: Tech; size?: "sm" | "md" 
   return (
     <li
       className={cn(
-        "group/chip inline-flex items-center gap-2 border border-border font-mono uppercase tracking-wider text-muted-foreground transition-colors hover:border-brand-3 hover:text-foreground",
+        "group/chip inline-flex items-center gap-2 border border-border font-mono uppercase tracking-wider text-muted-foreground transition-colors hover:border-primary hover:text-foreground",
         size === "sm" ? "px-2.5 py-1.5 text-[11px]" : "px-3 py-2 text-xs",
       )}
     >
@@ -22,7 +22,7 @@ export function TechTag({ tech, size = "sm" }: { tech: Tech; size?: "sm" | "md" 
           style={color ? ({ "--c": color } as React.CSSProperties) : undefined}
         />
       ) : (
-        <span aria-hidden className="h-1.5 w-1.5 bg-brand-3" />
+        <span aria-hidden className="h-1.5 w-1.5 bg-primary" />
       )}
       {name}
     </li>
