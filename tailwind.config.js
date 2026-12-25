@@ -69,7 +69,7 @@ module.exports = {
       },
       fontFamily: {
         sans: ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
+        pixel: ["var(--font-pixel)", "var(--font-sans)", "sans-serif"],
       },
       keyframes: {
         "accordion-down": {
