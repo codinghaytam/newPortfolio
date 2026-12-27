@@ -6,7 +6,6 @@ import type { IconType } from "react-icons"
 import { FaAws, FaDocker, FaJava, FaNodeJs, FaPython, FaReact } from "react-icons/fa"
 import {
   SiAngular,
-  SiBootstrap,
   SiDjango,
   SiElasticsearch,
   SiExpress,
@@ -17,7 +16,6 @@ import {
   SiKeycloak,
   SiKubernetes,
   SiMongodb,
-  SiMysql,
   SiNextdotjs,
   SiPandas,
   SiPostgresql,
@@ -32,7 +30,8 @@ import { DiRedis } from "react-icons/di"
 export const PROFILE = {
   name: "Mohamed Haytam Soukrati",
   shortName: "M. Haytam Soukrati",
-  role: "Knowledge Graph Engineer",
+  role: "Research & Development Engineer",
+  fields: ["Knowledge graphs", "Machine learning", "Health data"],
   company: "SevenBlue",
   email: "mohamed.haytam.soukrati@gmail.com",
   github: "https://github.com/codinghaytam",
@@ -110,6 +109,32 @@ export const EXPERIENCE: Job[] = [
       { name: "HTML" },
       { name: "CSS" },
     ],
+  },
+]
+
+// ---------------------------------------------------------------- Research & development
+
+/** What I research and build, and where. Same facts as the jobs and projects. */
+export const RESEARCH = [
+  {
+    title: "Knowledge graphs",
+    text: "Research and development on knowledge graphs and Semantic Web technologies, with RDF, SPARQL and JSON-LD.",
+    where: "SevenBlue",
+  },
+  {
+    title: "Reinforcement learning for anesthesia",
+    text: "Decision support for general anesthesia, built on reinforcement learning models and medical data from VitalDB.",
+    where: "SINERGIES Laboratory, UTBM",
+  },
+  {
+    title: "Deep learning for smart contract security",
+    text: "Classifying the vulnerabilities of Ethereum contracts, with interpretable predictions and out-of-distribution robustness evaluation.",
+    where: "Project",
+  },
+  {
+    title: "Movement analysis",
+    text: "Temporal sequence modelling and motor-correction policies for football movements, in real time.",
+    where: "Project",
   },
 ]
 
@@ -194,34 +219,67 @@ export type Project = {
   alt?: string
   href?: string
   tech: Tech[]
-  /** Show the whole image (e.g. a logo) instead of cropping it */
+  /** The image is a logo, so show it small above the title */
   contain?: boolean
+  /** Shown under the image */
+  caption?: string
 }
 
-export const AI_PROJECTS: Project[] = [
+export const PROJECTS: Project[] = [
+  {
+    title: "Alison++ Monitoria",
+    description:
+      "A general-anesthesia decision-support application using reinforcement learning models, developed during my internship at the SINERGIES Laboratory, UTBM.",
+    image: "/alison-monitoria.png",
+    alt: "Alison++ Monitoria logo",
+    contain: true,
+    caption: "This application belongs to the lab, so only its logo is shown.",
+    tech: [
+      { icon: SiPytorch, name: "PyTorch", color: "#EE4C2C" },
+      { icon: SiScikitlearn, name: "scikit-learn", color: "#F7931E" },
+      { icon: SiFastapi, name: "FastAPI", color: "#009688" },
+      { icon: SiDjango, name: "Django", color: "#44B78B" },
+      { icon: SiAngular, name: "Angular", color: "#DD0031" },
+      { icon: FaDocker, name: "Docker", color: "#2496ED" },
+    ],
+  },
+  {
+    title: "Electronic Medical Record — Health Interoperability",
+    description:
+      "A patient-record sharing system for the Ibn Rochd Dental Consultation and Treatment Center (Casablanca), connecting its periodontology and dentofacial orthopedics departments.",
+    points: [
+      "Strict implementation of the HL7/FHIR health-data standards for system interoperability",
+      "Doctors work with their own department's patients and can transfer them to the other department",
+      "Students read records without changing them, and administrators validate transfers",
+    ],
+    image: "/orthotrace.jpg",
+    alt: "OrthoTrace logo, the EMR desktop app for the Ibn Rochd dental center",
+    href: "https://github.com/codinghaytam/medical-registry-desktop-app",
+    contain: true,
+    tech: [
+      { icon: SiTauri, name: "Tauri", color: "#FFC131" },
+      { icon: FaNodeJs, name: "Node.js", color: "#339933" },
+      { icon: SiExpress, name: "Express" },
+      { icon: SiKeycloak, name: "Keycloak" },
+      { icon: FaReact, name: "React", color: "#61DAFB" },
+      { icon: SiPostgresql, name: "PostgreSQL", color: "#336791" },
+      { icon: FaDocker, name: "Docker", color: "#2496ED" },
+      { name: "HL7 / FHIR" },
+    ],
+  },
   {
     title: "AI Smart Contract Analysis",
-    description: "A deep-learning static analyzer that detects vulnerabilities in Ethereum smart contracts.",
-    points: ["Interpretable predictions", "Out-of-distribution robustness evaluation"],
-    image: "/smart-contract-analysis.png",
-    alt: "Smart contract static analysis illustration",
+    description: "A deep-learning model that classifies the vulnerabilities in an Ethereum smart contract, because some errors don't show from reading the code.",
+    points: [
+      "Reads each contract as a small image and sorts it into one of six classes, including re-entrancy and access control",
+      "Interpretable predictions",
+      "Out-of-distribution robustness evaluation",
+    ],
     href: "https://github.com/codinghaytam/AI-smart-contract-analysis",
     tech: [
       { icon: SiPytorch, name: "PyTorch", color: "#EE4C2C" },
       { icon: SiPandas, name: "Pandas", color: "#8B7CF6" },
       { icon: SiHuggingface, name: "Hugging Face", color: "#FFD21E" },
-    ],
-  },
-  {
-    title: "Football Movement Detection & Correction",
-    description: "A mobile app that detects football movements in real time and gives corrective feedback.",
-    points: ["Real-time gesture-detection pipeline", "Temporal sequence modelling and motor-correction policies"],
-    tech: [
-      { icon: SiPytorch, name: "PyTorch", color: "#EE4C2C" },
-      { icon: SiScikitlearn, name: "scikit-learn", color: "#F7931E" },
-      { icon: SiDjango, name: "Django", color: "#44B78B" },
-      { icon: FaReact, name: "React Native", color: "#61DAFB" },
-      { icon: SiSpring, name: "Spring", color: "#6DB33F" },
     ],
   },
   {
@@ -240,40 +298,20 @@ export const AI_PROJECTS: Project[] = [
       { icon: FaDocker, name: "Docker", color: "#2496ED" },
     ],
   },
-]
-
-export const SOFTWARE_PROJECTS: Project[] = [
   {
-    title: "Electronic Medical Record — Health Interoperability",
-    description:
-      "A patient-record sharing system for the Ibn Rochd Dental Consultation and Treatment Center (Casablanca), connecting its periodontology and dentofacial orthopedics departments.",
-    points: ["Strict implementation of the HL7/FHIR health-data standards for system interoperability"],
-    image: "/orthotrace.jpg",
-    alt: "OrthoTrace logo, the EMR desktop app for the Ibn Rochd dental center",
-    href: "https://github.com/codinghaytam/medical-registry-desktop-app",
-    contain: true,
-    tech: [
-      { icon: SiTauri, name: "Tauri", color: "#FFC131" },
-      { icon: FaNodeJs, name: "Node.js", color: "#339933" },
-      { icon: SiExpress, name: "Express" },
-      { icon: SiKeycloak, name: "Keycloak" },
-      { icon: FaReact, name: "React", color: "#61DAFB" },
-      { icon: SiPostgresql, name: "PostgreSQL", color: "#336791" },
-      { icon: FaDocker, name: "Docker", color: "#2496ED" },
-      { name: "HL7 / FHIR" },
+    title: "Football Movement Detection & Correction",
+    description: "A mobile app that detects football movements in real time and gives corrective feedback.",
+    points: [
+      "Classifies nine movements from body keypoints, such as corners, penalties, passes and throw-ins",
+      "Real-time gesture-detection pipeline",
+      "Temporal sequence modelling and motor-correction policies",
     ],
-  },
-  {
-    title: "CRM — Customer Relationship Management",
-    description:
-      "A desktop application for managing customer relationships, tracking interactions, and analyzing sales data.",
-    image: "/java-crm.jpg",
-    alt: "Screenshot of the Java CRM desktop app",
-    href: "https://github.com/codinghaytam/java-CRM",
     tech: [
-      { icon: FaJava, name: "Java", color: "#007396" },
-      { icon: SiMysql, name: "MySQL", color: "#4479A1" },
-      { icon: SiBootstrap, name: "Bootstrap", color: "#7952B3" },
+      { icon: SiPytorch, name: "PyTorch", color: "#EE4C2C" },
+      { icon: SiScikitlearn, name: "scikit-learn", color: "#F7931E" },
+      { icon: SiDjango, name: "Django", color: "#44B78B" },
+      { icon: FaReact, name: "React Native", color: "#61DAFB" },
+      { icon: SiSpring, name: "Spring", color: "#6DB33F" },
     ],
   },
 ]

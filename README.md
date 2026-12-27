@@ -1,14 +1,14 @@
 # Mohamed Haytam Soukrati — Portfolio
 
-Personal portfolio built with Next.js 15, React, Tailwind CSS and shadcn/ui.
+Personal portfolio built with Next.js 15, React and Tailwind CSS.
 
-## Sections
+## Where things are
 
-- **About** – who I am
-- **Skills** – languages, frameworks and tools I use
-- **Projects** – software engineering and data science work, with links to the source
-- **Education**
-- **Contact** – form powered by [Web3Forms](https://web3forms.com)
+- `app/content.ts` holds all the facts: jobs, projects, skills, education. Edit this file to change what the site says.
+- `app/page.tsx` lays out the sections.
+- `app/components/untangle.tsx` is the hero animation: scattered facts on tangled threads become a record.
+- `app/components/profile-data.tsx` adds the same facts as JSON-LD for search engines.
+- The contact form sends through [Web3Forms](https://web3forms.com).
 
 ## Running locally
 

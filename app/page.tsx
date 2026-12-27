@@ -1,460 +1,270 @@
-"use client"
-import { Button } from "@/components/ui/button"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { ArrowRight, ArrowUpRight, BrainCircuit, Code, Github, Linkedin, Mail } from "lucide-react"
 import Image from "next/image"
-import Link from "next/link"
-import React from "react"
-import SkillGroups from "./components/skill-groups"
+import { ArrowDown, ArrowUpRight } from "lucide-react"
 import ContactForm from "./components/contact-form"
-import Squares from "./components/Squares"
-import { TechTag } from "./components/tech-tag"
-import { PixelMark, PixelStairs, PixelStripe, SectionHeading } from "./components/pixel"
+import Experience from "./components/experience"
+import ProfileData from "./components/profile-data"
+import { Project, TechList } from "./components/project"
+import Settle from "./components/settle"
+import SiteHeader from "./components/site-header"
+import Untangle from "./components/untangle"
 import {
   ACTIVITIES,
-  AI_PROJECTS,
   CERTIFICATIONS,
   EDUCATION,
-  EXPERIENCE,
   LANGUAGES,
   PROFILE,
+  PROJECTS,
+  RESEARCH,
   SKILLS,
-  SOFTWARE_PROJECTS,
-  type Job,
-  type Project,
 } from "./content"
 
-const NAV = [
-  { href: "#about", label: "About" },
-  { href: "#experience", label: "Experience" },
-  { href: "#skills", label: "Skills" },
-  { href: "#projects", label: "Projects" },
-  { href: "#education", label: "Education" },
-  { href: "#contact", label: "Contact" },
+const CONTACTS = [
+  { label: "Email", value: PROFILE.email, href: `mailto:${PROFILE.email}` },
+  { label: "LinkedIn", value: PROFILE.name, href: PROFILE.linkedin },
+  { label: "GitHub", value: PROFILE.githubLabel, href: PROFILE.github },
 ]
 
-const MONO_LABEL = "font-mono text-xs uppercase tracking-widest text-muted-foreground"
-
-function ProjectCard({ project, index }: { project: Project; index: number }) {
+function SectionTitle({ title, intro }: { title: string; intro?: string }) {
   return (
-    <article className="group grid grid-cols-1 border border-border bg-card md:grid-cols-2">
-      <div
-        className={`relative aspect-[16/10] overflow-hidden border-b border-border md:aspect-auto md:min-h-[320px] md:border-b-0 md:border-r ${project.contain ? "bg-white" : ""}`}
-      >
-        {project.image ? (
-          <Image
-            src={project.image}
-            fill
-            sizes="(min-width: 768px) 50vw, 100vw"
-            alt={project.alt ?? project.title}
-            className={`transition-transform duration-500 group-hover:scale-[1.03] ${project.contain ? "object-contain p-10" : "object-cover object-top"}`}
-          />
-        ) : (
-          // No screenshot yet: a pixel composition in the brand palette
-          <div className="absolute inset-0 flex items-center justify-center bg-secondary/40 p-10">
-            <PixelStairs className="w-full max-w-[280px]" />
-          </div>
-        )}
-      </div>
-      <div className="flex flex-col gap-6 p-6 md:p-8">
-        <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
-          <span>
-            <span className="text-brand-soft">{String(index + 1).padStart(2, "0")}</span> / Project
-          </span>
-          <PixelMark />
-        </div>
-        <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">{project.title}</h3>
-        <p className="text-muted-foreground">{project.description}</p>
-        {project.points && (
-          <ul className="space-y-2 text-sm text-muted-foreground">
-            {project.points.map((p) => (
-              <li key={p} className="flex gap-3">
-                <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 bg-brand-3" />
-                {p}
-              </li>
-            ))}
-          </ul>
-        )}
-        <ul className="flex flex-wrap gap-2">
-          {project.tech.map((t) => (
-            <TechTag key={t.name} tech={t} />
-          ))}
-        </ul>
-        {project.href && (
-          <div className="mt-auto pt-2">
-            <Button variant="outline" asChild className="group/btn font-mono text-xs uppercase tracking-widest">
-              <Link href={project.href} target="_blank" rel="noopener noreferrer">
-                View project
-                <ArrowUpRight className="ml-2 h-4 w-4 transition-transform group-hover/btn:-translate-y-0.5 group-hover/btn:translate-x-0.5" />
-              </Link>
-            </Button>
-          </div>
-        )}
-      </div>
-      <PixelStripe
-        stepped={false}
-        className="col-span-full opacity-0 transition-opacity duration-300 group-hover:opacity-100 [&>div]:h-1 [&>div]:md:h-1"
-      />
-    </article>
-  )
-}
-
-function JobRow({ job }: { job: Job }) {
-  return (
-    <li className="group relative grid gap-4 border-t border-border py-8 md:grid-cols-[260px_1fr] md:gap-10">
-      <div className="space-y-2">
-        <p className={MONO_LABEL}>{job.period}</p>
-        {job.place && <p className="text-sm text-muted-foreground">{job.place}</p>}
-        {job.current && (
-          <span className="inline-flex items-center gap-2 border border-brand-3 px-2 py-1 font-mono text-[10px] uppercase tracking-widest text-brand-soft">
-            <span aria-hidden className="h-1.5 w-1.5 animate-pulse bg-brand-soft" />
-            Current role
-          </span>
-        )}
-      </div>
-      <div className="space-y-4">
-        <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">
-          {job.role}
-          <span className="text-muted-foreground"> · </span>
-          <span className={job.current ? "bg-gradient-to-r from-brand-1 via-brand-3 to-brand-6 bg-clip-text text-transparent" : ""}>
-            {job.org}
-          </span>
-        </h3>
-        {job.points.length > 0 && (
-          <ul className="space-y-2 text-muted-foreground">
-            {job.points.map((p) => (
-              <li key={p} className="flex gap-3">
-                <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 bg-brand-3" />
-                {p}
-              </li>
-            ))}
-          </ul>
-        )}
-        {job.tech.length > 0 && (
-          <ul className="flex flex-wrap gap-2 pt-1">
-            {job.tech.map((t) => (
-              <TechTag key={t.name} tech={t} />
-            ))}
-          </ul>
-        )}
-      </div>
-    </li>
+    <Settle className="grid gap-x-12 gap-y-5 lg:grid-cols-[1.15fr_1fr] lg:items-end">
+      <h2 className="title">{title}</h2>
+      {intro && <p className="lead max-w-[52ch] text-soft">{intro}</p>}
+    </Settle>
   )
 }
 
 export default function Home() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-50 w-full border-b border-border bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container flex h-16 items-center justify-between">
-          <Link href="#" className="flex items-center gap-3">
-            <PixelMark className="scale-125" />
-            <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em]">{PROFILE.shortName}</span>
-          </Link>
-          <nav className="hidden gap-7 lg:flex">
-            {NAV.map(({ href, label }) => (
-              <Link
-                key={href}
-                href={href}
-                className="font-mono text-xs uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-          <div className="flex items-center gap-4">
-            <Link href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground">
-              <Github className="h-5 w-5" />
-              <span className="sr-only">GitHub</span>
-            </Link>
-            <Link href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground">
-              <Linkedin className="h-5 w-5" />
-              <span className="sr-only">LinkedIn</span>
-            </Link>
-            <Button asChild size="sm" className="font-mono text-xs uppercase tracking-widest">
-              <Link href="#contact">Contact</Link>
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      <main className="flex-1">
+    <div id="top">
+      <SiteHeader />
+      <main id="main">
         {/* Hero */}
-        <section className="relative overflow-hidden">
-          <div className="absolute inset-0 -z-10">
-            <Squares
-              speed={0.5}
-              squareSize={40}
-              direction="diagonal"
-              borderColor="hsl(258 20% 60% / 0.14)"
-              hoverFillColor="hsl(263 70% 50% / 0.18)"
-            />
-          </div>
-          <div className="container grid items-end gap-12 py-20 md:py-28 lg:grid-cols-[1.4fr_1fr] lg:py-36">
-            <div className="space-y-8">
-              <p className="font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
-                <span className="text-brand-soft">●</span> {PROFILE.role} @ {PROFILE.company}
-              </p>
-              <h1 className="text-5xl font-semibold leading-[0.95] tracking-tighter sm:text-6xl xl:text-8xl">
-                Turning complex data into{" "}
-                <span className="bg-gradient-to-r from-brand-1 via-brand-3 to-brand-6 bg-clip-text text-transparent">
-                  intelligent systems.
-                </span>
-              </h1>
-              <p className="max-w-xl text-lg text-muted-foreground md:text-xl">
-                {PROFILE.role} at <span className="text-foreground">{PROFILE.company}</span>. Computer engineer working on
-                knowledge graphs, data pipelines, machine learning and health-data interoperability.
-              </p>
-              <div className="flex flex-col gap-3 min-[400px]:flex-row">
-                <Button asChild size="lg" className="group font-mono text-xs uppercase tracking-widest">
-                  <Link href="#projects">
-                    View my projects
-                    <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </Link>
-                </Button>
-                <Button variant="outline" size="lg" asChild className="font-mono text-xs uppercase tracking-widest">
-                  <Link href="#contact">Get in touch</Link>
-                </Button>
-              </div>
+        <section className="wrap grid items-center gap-x-16 gap-y-14 pb-20 pt-10 xs:pt-14 lg:min-h-[min(860px,calc(100svh-72px))] lg:grid-cols-[1.15fr_1fr] lg:pb-24 lg:pt-12">
+          <div>
+            <p className="subheading mb-6">
+              {PROFILE.name}
+              <span className="block text-blue">
+                {PROFILE.role}
+              </span>
+            </p>
+            <h1 className="display max-w-[9.6em]">Turning complex data into intelligent systems.</h1>
+            <p className="lead mt-6 max-w-[33em]">
+              I work on knowledge graphs, data pipelines, machine learning and health-data interoperability.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href="#projects" className="btn btn-ink">
+                View my projects
+                <ArrowDown aria-hidden className="go-down h-4 w-4" />
+              </a>
+              <a href="#contact" className="btn btn-paper">
+                Get in touch
+              </a>
             </div>
-            <PixelStairs className="hidden w-full max-w-md justify-self-end lg:grid" />
           </div>
-          <PixelStripe />
+          <div className="mx-auto w-full max-w-[620px] lg:mr-0">
+            <Untangle />
+            <ProfileData />
+          </div>
         </section>
 
         {/* About */}
-        <section id="about" className="container py-20 md:py-32">
-          <SectionHeading index="01" label="About" title="Who I am" />
-          <div className="mt-12 grid items-start gap-10 md:grid-cols-[minmax(0,340px)_1fr] md:gap-16">
-            <div className="relative mr-3 mb-3">
-              <div aria-hidden className="absolute -bottom-3 -right-3 h-full w-full bg-gradient-to-br from-brand-1 via-brand-3 to-brand-6" />
+        <section id="about" className="relative bg-paper py-20 md:py-32">
+          <div className="wrap grid items-center gap-12 lg:grid-cols-[minmax(0,4fr)_minmax(0,6fr)] lg:gap-20">
+            <Settle>
               <Image
                 src={PROFILE.photo}
                 width={900}
                 height={1200}
-                sizes="(min-width: 768px) 340px, 100vw"
-                priority
+                sizes="(min-width: 1024px) 480px, 90vw"
                 alt={`Portrait of ${PROFILE.name}`}
-                className="relative w-full border border-border object-cover"
+                className="mx-auto h-auto w-full max-w-[460px] rounded-2xl border lg:mx-0"
               />
-            </div>
-            <div className="space-y-10">
-              <div className="space-y-6 text-lg text-muted-foreground md:text-xl/relaxed">
-                <p>
-                  I’m <span className="text-foreground">{PROFILE.name}</span>, a Knowledge Graph Engineer in R&amp;D at{" "}
-                  <span className="text-foreground">{PROFILE.company}</span>, where I work on knowledge graphs and Semantic
-                  Web technologies. I hold a State Engineering Degree in Computer Engineering from ENSA Marrakech (2026).
+            </Settle>
+            <Settle delay={80}>
+              <h2 className="title !text-[clamp(1.9rem,1.2rem+2.3vw,3.25rem)] !leading-[1.06]">
+                What ties my work together is giving structure and meaning to complex, heterogeneous data.
+              </h2>
+              <div className="mt-8 max-w-[60ch] space-y-5">
+                <p className="lead">
+                  I’m {PROFILE.name}, a research and development engineer. I hold a State Engineering Degree in Computer
+                  Engineering from ENSA Marrakech.
                 </p>
-                <p>
-                  My background spans data pipelines, machine learning and health-data interoperability (HL7/FHIR).
-                  What ties it together is giving structure and meaning to complex, heterogeneous data.
+                <p className="text-soft">
+                  My background spans knowledge graphs, data pipelines, machine learning and health-data interoperability
+                  (HL7/FHIR).
                 </p>
               </div>
-              <dl className="grid grid-cols-1 border-l border-t border-border sm:grid-cols-3">
-                {[
-                  { k: "Current role", v: `${PROFILE.role}, ${PROFILE.company}` },
-                  { k: "Education", v: "ENSA Marrakech, 2026" },
-                  { k: "Languages", v: LANGUAGES.map((l) => l.name).join(" · ") },
-                ].map(({ k, v }) => (
-                  <div key={k} className="space-y-2 border-b border-r border-border p-5">
-                    <dt className={MONO_LABEL}>{k}</dt>
-                    <dd className="text-foreground">{v}</dd>
-                  </div>
-                ))}
-              </dl>
+              <p className="mt-8 flex flex-wrap gap-x-8 gap-y-3 font-semibold">
+                <a href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="strand inline-flex items-center gap-1.5">
+                  GitHub <ArrowUpRight aria-hidden className="h-4 w-4" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+                <a href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="strand inline-flex items-center gap-1.5">
+                  LinkedIn <ArrowUpRight aria-hidden className="h-4 w-4" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </a>
+              </p>
+            </Settle>
+          </div>
+        </section>
+
+        {/* Research & development */}
+        <section id="research" className="bg-navy py-20 text-white md:py-32">
+          <div className="wrap">
+            <Settle>
+              <h2 className="title max-w-[14ch]">Research &amp; development</h2>
+            </Settle>
+            <ul className="mt-14 grid gap-x-16 gap-y-12 md:mt-20 md:grid-cols-2 md:gap-y-16">
+              {RESEARCH.map((r, i) => (
+                <li key={r.title}>
+                  <Settle delay={(i % 2) * 80} className="border-t-2 border-gold pt-6">
+                    <h3 className="heading max-w-[20ch]">{r.title}</h3>
+                    <p className="lead mt-4 max-w-[44ch]">{r.text}</p>
+                    <p className="mt-4 font-semibold text-[#b9cdf2]">{r.where}</p>
+                  </Settle>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Projects */}
+        <section id="projects" className="py-20 md:py-32">
+          <div className="wrap">
+            <SectionTitle title="Projects" intro="A selection of academic and personal projects in AI, data and software engineering." />
+            <div className="mt-14 space-y-16 md:mt-20 md:space-y-24">
+              {PROJECTS.map((p) => (
+                <Project key={p.title} project={p} />
+              ))}
             </div>
           </div>
         </section>
 
         {/* Experience */}
-        <section id="experience" className="bg-muted/40">
-          <div className="container py-20 md:py-32">
-            <SectionHeading
-              index="02"
-              label="Experience"
-              title="Where I’ve worked"
+        <section id="experience" className="bg-paper pb-8 pt-20 md:pb-12 md:pt-32">
+          <div className="wrap">
+            <SectionTitle
+              title="Experience"
               intro="From research labs to industry: knowledge graphs, machine learning, data pipelines and software for healthcare, finance and aviation."
             />
-            <ol className="mt-12 border-b border-border">
-              {EXPERIENCE.map((job) => (
-                <JobRow key={`${job.org}-${job.period}`} job={job} />
-              ))}
-            </ol>
+            <div className="mt-14 md:mt-20">
+              <Experience />
+            </div>
           </div>
         </section>
 
         {/* Skills */}
-        <section id="skills" className="container py-20 md:py-32">
-          <SectionHeading
-            index="03"
-            label="Skills"
-            title="Technical expertise"
-            intro="Knowledge graphs, data pipelines, AI and health-data standards, backed by solid deployment and software engineering practice."
-          />
-          <div className="mt-12">
-            <SkillGroups groups={SKILLS} />
-          </div>
-        </section>
-
-        {/* Projects */}
-        <section id="projects" className="bg-muted/40">
-          <div className="container py-20 md:py-32">
-            <SectionHeading
-              index="04"
-              label="Projects"
-              title="Featured work"
-              intro="A selection of academic and personal projects in AI, data and software engineering."
+        <section id="skills" className="py-20 md:py-32">
+          <div className="wrap">
+            <SectionTitle
+              title="Skills"
+              intro="Knowledge graphs, data pipelines, AI and health-data standards, backed by deployment and software engineering practice."
             />
-            <Tabs defaultValue="ai" className="mt-12">
-              <TabsList className="grid h-auto w-full grid-cols-2 border border-border bg-transparent p-0">
-                <TabsTrigger
-                  value="ai"
-                  className="py-3 font-mono text-xs uppercase tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
-                >
-                  <BrainCircuit className="mr-2 h-4 w-4" />
-                  AI &amp; data
-                </TabsTrigger>
-                <TabsTrigger
-                  value="software"
-                  className="py-3 font-mono text-xs uppercase tracking-widest data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
-                >
-                  <Code className="mr-2 h-4 w-4" />
-                  Software engineering
-                </TabsTrigger>
-              </TabsList>
-              <TabsContent value="ai" className="mt-8 space-y-8">
-                {AI_PROJECTS.map((p, i) => (
-                  <ProjectCard key={p.title} project={p} index={i} />
+            <Settle className="mt-12 md:mt-16">
+              <ul className="border-t-2 border-ink">
+                {SKILLS.map((group) => (
+                  <li key={group.title} className="grid gap-x-12 gap-y-3 border-b py-5 md:grid-cols-[1fr_2.4fr] md:items-baseline">
+                    <h3 className="subheading">{group.title}</h3>
+                    <TechList tech={group.items} />
+                  </li>
                 ))}
-              </TabsContent>
-              <TabsContent value="software" className="mt-8 space-y-8">
-                {SOFTWARE_PROJECTS.map((p, i) => (
-                  <ProjectCard key={p.title} project={p} index={i + AI_PROJECTS.length} />
-                ))}
-              </TabsContent>
-            </Tabs>
+              </ul>
+            </Settle>
           </div>
         </section>
 
         {/* Education */}
-        <section id="education" className="container py-20 md:py-32">
-          <SectionHeading index="05" label="Education" title="Academic background" />
-          <div className="mt-12 grid grid-cols-1 border border-border bg-card md:grid-cols-[auto_1fr]">
-            <div className="hidden w-3 md:block">
-              <PixelStripe stepped={false} className="flex h-full [&>div]:h-full [&>div]:flex-1 [&>div]:md:h-full" />
-            </div>
-            <div className="space-y-6 p-6 md:p-10">
-              <div className="flex flex-col justify-between gap-2 md:flex-row md:items-baseline">
-                <h3 className="text-2xl font-semibold tracking-tight md:text-3xl">{EDUCATION.degree}</h3>
-                <p className={MONO_LABEL}>{EDUCATION.period}</p>
+        <section id="education" className="bg-paper py-20 md:py-32">
+          <div className="wrap">
+            <SectionTitle title="Education" />
+            <Settle className="mt-12 grid gap-x-12 gap-y-6 md:mt-16 lg:grid-cols-[1.15fr_1fr]">
+              <h3 className="heading max-w-[18ch]">{EDUCATION.degree}</h3>
+              <div className="lead">
+                <p>{EDUCATION.school}</p>
+                <p className="mt-2 text-soft">
+                  {EDUCATION.period}. {EDUCATION.note}.
+                </p>
               </div>
-              <p className="text-muted-foreground">
-                {EDUCATION.school} · <span className="text-foreground">{EDUCATION.note}</span>
-              </p>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 border-x border-b border-border md:grid-cols-3">
-            <div className="space-y-4 border-b border-border p-6 md:border-b-0 md:border-r md:p-8">
-              <h4 className={MONO_LABEL}>Certifications</h4>
-              <ul className="space-y-3">
-                {CERTIFICATIONS.map((c) => (
-                  <li key={c.name}>
-                    <p>{c.name}</p>
-                    <p className="text-sm text-muted-foreground">{c.issuer}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="space-y-4 border-b border-border p-6 md:border-b-0 md:border-r md:p-8">
-              <h4 className={MONO_LABEL}>Activities</h4>
-              <ul className="space-y-3">
-                {ACTIVITIES.map((a) => (
-                  <li key={a} className="flex gap-3">
-                    <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 bg-brand-3" />
-                    {a}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="space-y-4 p-6 md:p-8">
-              <h4 className={MONO_LABEL}>Languages</h4>
-              <ul className="space-y-3">
-                {LANGUAGES.map((l) => (
-                  <li key={l.name} className="flex items-baseline justify-between gap-4 border-b border-border pb-3 last:border-b-0">
-                    <span>{l.name}</span>
-                    <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">{l.level}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            </Settle>
+            <Settle className="mt-16 grid gap-x-12 gap-y-12 md:mt-24 md:grid-cols-3">
+              <div>
+                <h3 className="subheading border-b-2 border-ink pb-3">Certifications</h3>
+                <ul>
+                  {CERTIFICATIONS.map((c) => (
+                    <li key={c.name} className="border-b py-4">
+                      <p className="font-medium">{c.name}</p>
+                      <p className="text-soft">{c.issuer}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3 className="subheading border-b-2 border-ink pb-3">Activities</h3>
+                <ul>
+                  {ACTIVITIES.map((a) => (
+                    <li key={a} className="border-b py-4">
+                      {a}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <h3 className="subheading border-b-2 border-ink pb-3">Languages</h3>
+                <ul>
+                  {LANGUAGES.map((l) => (
+                    <li key={l.name} className="flex justify-between gap-4 border-b py-4">
+                      <span className="font-medium">{l.name}</span>
+                      <span className="text-soft">{l.level}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </Settle>
           </div>
         </section>
 
         {/* Contact */}
-        <section id="contact" className="bg-muted/40">
-          <div className="container py-20 md:py-32">
-            <SectionHeading
-              index="06"
-              label="Contact"
-              title="Get in touch"
-              intro="I'm always open to new opportunities and collaborations. Feel free to reach out!"
-            />
-            <div className="mt-12 grid grid-cols-1 border border-border bg-background md:grid-cols-2">
-              <div className="flex flex-col justify-between gap-10 border-b border-border p-6 md:border-b-0 md:border-r md:p-10">
-                <ul className="divide-y divide-border border-y border-border">
-                  {[
-                    { icon: Mail, label: "Email", value: PROFILE.email, href: `mailto:${PROFILE.email}` },
-                    { icon: Linkedin, label: "LinkedIn", value: PROFILE.name, href: PROFILE.linkedin },
-                    { icon: Github, label: "GitHub", value: PROFILE.githubLabel, href: PROFILE.github },
-                  ].map(({ icon: Icon, label, value, href }) => (
-                    <li key={label}>
-                      <Link
+        <section
+          id="contact"
+          className="bg-navy text-white"
+        >
+          <div className="wrap grid gap-x-16 gap-y-12 py-20 md:py-32 lg:grid-cols-[1fr_1.1fr]">
+            <div className="on-dark flex flex-col justify-between gap-12">
+              <div>
+                <h2 className="title">Get in touch</h2>
+                <p className="lead mt-5 max-w-[36ch]">
+                  I’m always open to new opportunities and collaborations. Feel free to reach out!
+                </p>
+              </div>
+              <dl className="space-y-6">
+                {CONTACTS.map(({ label, value, href }) => (
+                  <div key={label}>
+                    <dt className="font-semibold text-white">{label}</dt>
+                    <dd className="lead mt-0.5">
+                      <a
                         href={href}
-                        target={href.startsWith("mailto:") ? undefined : "_blank"}
-                        rel="noopener noreferrer"
-                        className="group flex items-center gap-4 py-4"
+                        {...(href.startsWith("mailto:") ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+                        className="strand break-words font-medium"
                       >
-                        <Icon className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-brand-soft" />
-                        <span className={`w-20 ${MONO_LABEL}`}>{label}</span>
-                        <span className="min-w-0 flex-1 truncate">{value}</span>
-                        <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                <PixelStairs className="hidden w-48 md:grid" />
-              </div>
-              <div className="p-6 md:p-10">
-                <h3 className={`mb-6 ${MONO_LABEL}`}>Send me a message</h3>
-                <ContactForm />
-              </div>
+                        {value}
+                      </a>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+            <div className="sheet p-5 text-ink sm:p-9">
+              <ContactForm />
             </div>
           </div>
+          <footer className="wrap on-dark flex flex-wrap justify-between gap-x-8 gap-y-2 pb-8 text-[0.9375rem]">
+            <p>{PROFILE.name}</p>
+            <a href="#top" className="strand font-medium">
+              Back to top
+            </a>
+          </footer>
         </section>
       </main>
-
-      <footer className="w-full">
-        <PixelStripe reverse />
-        <div className="container flex flex-col items-center justify-between gap-4 py-8 md:flex-row">
-          <p className={MONO_LABEL}>
-            &copy; {new Date().getFullYear()} {PROFILE.name}
-          </p>
-          <div className="flex items-center gap-5">
-            <Link href={PROFILE.github} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground">
-              <Github className="h-5 w-5" />
-              <span className="sr-only">GitHub</span>
-            </Link>
-            <Link href={PROFILE.linkedin} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-foreground">
-              <Linkedin className="h-5 w-5" />
-              <span className="sr-only">LinkedIn</span>
-            </Link>
-            <Link href={`mailto:${PROFILE.email}`} className="text-muted-foreground hover:text-foreground">
-              <Mail className="h-5 w-5" />
-              <span className="sr-only">Email</span>
-            </Link>
-          </div>
-        </div>
-      </footer>
     </div>
   )
 }

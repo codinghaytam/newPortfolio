@@ -1,83 +1,85 @@
-"use client";
+"use client"
 
-import * as React from "react";
-import { useTransition, useState } from "react";
-import { Button } from "@/components/ui/button";
-import { send } from "@/app/components/send";
+import { useEffect, useRef, useState, useTransition } from "react"
+import { ArrowRight } from "lucide-react"
+import { send } from "@/app/components/send"
+import { PROFILE } from "@/app/content"
+
+type Outcome = { ok: boolean; text: string }
 
 export default function ContactForm() {
-  const [pending, startTransition] = useTransition();
-  const [message, setMessage] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition()
+  const [outcome, setOutcome] = useState<Outcome | null>(null)
+  const status = useRef<HTMLDivElement>(null)
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setMessage(null);
+  useEffect(() => {
+    if (outcome) status.current?.scrollIntoView({ block: "nearest" })
+  }, [outcome])
 
-    const form = e.currentTarget;
-    const formData = new FormData(form);
-
+  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    setOutcome(null)
+    const form = e.currentTarget
+    const data = new FormData(form)
     startTransition(async () => {
       try {
-        const result = await send(formData);
+        const result = await send(data)
         if (result.ok) {
-          form.reset();
-          setMessage("Message sent. Thanks for reaching out!");
+          form.reset()
+          setOutcome({ ok: true, text: "Message sent. Thanks for reaching out!" })
         } else {
-          setMessage(result.error);
+          setOutcome({ ok: false, text: result.error })
         }
       } catch (err) {
-        console.error(err);
-        setMessage("Failed to send. Please try again or email me directly.");
+        console.error(err)
+        setOutcome({ ok: false, text: "Failed to send. Please try again or email me directly." })
       }
-    });
+    })
   }
 
   return (
-    <form className="grid gap-4" onSubmit={onSubmit}>
-      <div className="grid gap-2">
-        <label htmlFor="name" className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-          Name
-        </label>
-        <input
-          id="name"
-          name="name"
-          required
-          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-          placeholder="Your name"
-        />
+    <form className="grid gap-5" onSubmit={onSubmit}>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-2">
+          <label htmlFor="name" className="font-semibold">
+            Name
+          </label>
+          <input id="name" name="name" required autoComplete="name" className="field" />
+        </div>
+        <div className="grid gap-2">
+          <label htmlFor="email" className="font-semibold">
+            Email
+          </label>
+          <input id="email" name="email" type="email" required autoComplete="email" className="field" />
+        </div>
       </div>
       <div className="grid gap-2">
-        <label htmlFor="email" className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-          Email
-        </label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          required
-          className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-          placeholder="Your email"
-        />
-      </div>
-      <div className="grid gap-2">
-        <label htmlFor="message" className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
+        <label htmlFor="message" className="font-semibold">
           Message
         </label>
-        <textarea
-          id="message"
-          name="message"
-          required
-          className="flex min-h-[120px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-          placeholder="Your message"
-        />
+        <textarea id="message" name="message" required rows={6} className="field resize-y" />
       </div>
-      <Button type="submit" disabled={pending} className="font-mono text-xs uppercase tracking-widest">
-        {pending ? "Sending..." : "Send Message"}
-      </Button>
-      {message && (
-        <p className="text-sm text-muted-foreground" role="status">{message}</p>
-      )}
+      <button type="submit" disabled={pending} className="btn btn-ink w-full disabled:opacity-70 sm:w-auto sm:justify-self-start">
+        {pending ? "Sending…" : "Send message"}
+        <ArrowRight aria-hidden className="h-4 w-4" />
+      </button>
+      <div ref={status} role="status">
+        {outcome && (
+          <p className={`rounded-xl px-4 py-3 ${outcome.ok ? "bg-pale" : "bg-[#fdebc4]"}`}>
+            {outcome.text}
+            {!outcome.ok && (
+              <>
+                {" "}
+                You can write to{" "}
+                <a href={`mailto:${PROFILE.email}`} className="break-words font-semibold underline underline-offset-2">
+                  {PROFILE.email}
+                </a>
+                .
+              </>
+            )}
+          </p>
+        )}
+      </div>
     </form>
-  );
+  )
 }
-
